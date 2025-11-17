@@ -486,6 +486,10 @@ class CTRA(ABC_MODEL):
         # corner case, tiny turn rate
         if abs(omega) < 0.001:
             displacement = v * dt + a * dt ** 2 / 2
+            # Jacobian matrix F: partial derivatives of state transition w.r.t. state variables
+            # State vector: [x, y, z, w, l, h, v, a, theta, omega]
+            # Row 0 (x): ∂x_new/∂theta = ∂(x + displacement*cos(theta))/∂theta = -displacement*sin(theta)
+            # Row 1 (y): ∂y_new/∂theta = ∂(y + displacement*sin(theta))/∂theta =  displacement*cos(theta)
             F = np.mat([[1, 0, 0, 0, 0, 0,  dt*yaw_cos,   dt**2*yaw_cos/2,        -displacement*yaw_sin,  0],
                         [0, 1, 0, 0, 0, 0,  dt*yaw_sin,   dt**2*yaw_sin/2,         displacement*yaw_cos,  0],
                         [0, 0, 1, 0, 0, 0,           0,                 0,                            0,  0],
